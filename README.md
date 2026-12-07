@@ -1,52 +1,62 @@
 TalkBridge AI
-
 Cloudflare Pages + Pages Functions + Groq.
 
 FEATURES
-- Fast live captions with browser SpeechRecognition interim results (Chrome/Edge support varies)
-- Browser-fast speech mode: English partial captions appear as recognition service returns them; final phrases are sent to Groq Qwen for streamed Chinese translation
-- Accuracy-priority fallback: Groq Whisper Large V3 file transcription in 12-second chunks
-- Chinese-to-English phrase assistant always visible beside the live transcript (bottom dock on mobile), with General American IPA vocabulary
-- Optional AI reply suggestions during calls (checkbox opt-in; disabled by default; uses additional model requests)
-- End-of-call structured summaries
-- Eight scenarios: medical, daily/customer support, meetings, interview, travel/appointments, English study, market sales, technical service
-- TXT export and print-to-PDF
+- Browser SpeechRecognition fast captions and Whisper Large V3 accuracy mode
+- Context-aware translation using up to eight recent bilingual segments
+- Accent selector: US, UK, Australian and Indian English (browser locale; Whisper prompt hint)
+- Local microphone test, input meter and heuristic background-noise alert
+- Translation latency display, automatic browser recognition reconnect and low-latency mode
+- Chinese-to-English phrase assistant with General American IPA
+- End-of-call summary plus sales follow-up report or automatically selected technical service report/checklist
+- Searchable manually saved local bilingual call history with scene, date/time, summary and report
+- Local usage estimates; optional Cloudflare KV server counters and abuse protection
 
 MODELS
-- Whisper fallback: whisper-large-v3 (higher published transcription accuracy than Turbo)
-- Translation/phrases/summaries: qwen/qwen3.8-27b
-- Fast browser mode uses the browser's speech-recognition service for live captions; only recognized text is sent to Groq for the Chinese translation.
+- Transcription: whisper-large-v3
+- Translation/phrases/summaries/reports: qwen/qwen3.8-27b
 
 DEPLOY
-- Cloudflare Pages project connected to this repo; production branch main.
-- Framework preset None; build command exit 0; output directory .
-- Functions live in functions/api/[[route]].js.
+- Existing Cloudflare Pages project, production branch main. Keep this project and production URL.
+- Framework None; build command exit 0; output directory .
+- Functions: functions/api/[[route]].js
 
-CLOUDFLARE ENCRYPTED SECRETS
-- GROQ_API_KEY: Groq API key
-- APP_PASSWORD: shared site login password (use a strong 16+ character value)
-Set as encrypted Production secrets. Never commit either secret to GitHub or HTML.
-All users share the same Groq account quota. Share the pages.dev URL and site password only with trusted users.
+SECRETS
+- GROQ_API_KEY and APP_PASSWORD are encrypted Production secrets; never commit them.
 
-LATENCY
-- Fast mode uses browser SpeechRecognition with continuous=true and interimResults=true. Partial English captions can appear before the phrase is finalized. Chinese translation starts when the browser finalizes a phrase; it is returned as a streaming response so Chinese text appears progressively.
-- Browser speech recognition is not supported by all browsers and may rely on a remote browser-vendor recognition service. This mode can be faster but recognition accuracy and latency vary by browser, operating system, accent, noise, and network.
-- Whisper mode sends about 12-second audio chunks to Groq and waits for file transcription. It is more consistent but has higher latency. It is not true streaming.
+OPTIONAL KV
+Create a Cloudflare KV namespace and bind it to existing Pages:
+- Workers & Pages > talkbridge-web > Settings > Bindings > Add > KV namespace
+- Variable name: USAGE_KV
+- Select namespace for Production and redeploy.
+Optional environment variables:
+- DAILY_SESSION_CALL_LIMIT (default 120 AI API calls per login session per UTC day)
+- DAILY_SESSION_AUDIO_SECONDS_LIMIT (default 10800 seconds per login session per UTC day)
+- DAILY_GLOBAL_CALL_LIMIT (default 3000 AI API calls per site per UTC day)
 
-PRIVACY
-- Fast browser mode: some browsers use server-based speech recognition and send microphone audio to the browser vendor's speech service. See MDN Web Speech API documentation.
-- Whisper mode: microphone audio chunks are sent to Groq for transcription.
-- Both modes send recognized English text to Groq Qwen for translation and/or summary.
-- No server-side audio/transcript database. Transcript remains in the open page and is cleared on refresh; export before closing.
-- Inform participants and obtain consent where required. This app cannot directly capture a cellular phone's internal audio; use a second phone speakerphone close to the computer microphone.
-- No reliable automatic speaker diarization; select speaker labels manually.
-- AI outputs are notes, not medical, legal, financial, or engineering advice. Verify dates, amounts, models, measurements and safety procedures.
+Without KV, history and usage estimates stay in this browser. Server-side counters/limits and failed-login throttling are unavailable.
+With KV, approximate per-session/global counters, audio duration, session call caps, per-minute throttling and hashed-IP failed-login throttling are enabled. KV is eventually consistent and provides basic abuse protection, not atomic financial quota enforcement. APP_PASSWORD is shared rather than separate user accounts; limits are per signed login session plus a shared site-wide cap.
+The app does not know Groq credit balance or free-plan allowance. It only displays Groq rate-limit headers when the provider returns them.
+
+AUDIO / PRIVACY
+- Microphone test is analyzed locally and is not uploaded.
+- Browser speech recognition may send microphone audio to the browser-vendor recognition service.
+- Whisper mode sends recorded audio chunks to Groq; selected accent and recent context are prompt hints.
+- Up to eight recent bilingual segments are sent to Groq with each translation.
+- Translation latency is measured. Browser speech recognition duration is not reliably exposed, so no recognition-latency number is displayed.
+- Auto-reconnect applies to browser SpeechRecognition; it cannot force recovery of unavailable browser-vendor services.
+- Low-latency Whisper uses six-second chunks; normal mode uses twelve seconds. Short chunks can increase API requests.
+- Noise warning is a local signal heuristic, not a calibrated dB SPL measurement.
+- Call history is saved only on user action in browser localStorage; it is not uploaded or encrypted by this app.
+- Obtain participant consent where required. No server-side full transcript/audio database.
+- Reports are documentation aids, not professional medical/legal/financial/engineering advice. Verify numbers, dates, equipment specifications and safety procedures.
 
 API ROUTES
 GET /api/health
 GET|POST /api/auth
+GET|POST /api/usage
 POST /api/transcribe
-POST /api/translate (streamed response)
+POST /api/translate (SSE)
 POST /api/phrase
 POST /api/summary
-POST /api/reply (opt-in live response suggestions)
+POST /api/report
