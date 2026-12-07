@@ -7,6 +7,7 @@ FEATURES
 - Browser-fast speech mode: English partial captions appear as recognition service returns them; final phrases are sent to Groq Qwen for streamed Chinese translation
 - Accuracy-priority fallback: Groq Whisper Large V3 file transcription in 12-second chunks
 - Chinese-to-English phrase assistant always visible beside the live transcript (bottom dock on mobile), with General American IPA vocabulary
+- Optional AI reply suggestions during calls (checkbox opt-in; disabled by default; uses additional model requests)
 - End-of-call structured summaries
 - Eight scenarios: medical, daily/customer support, meetings, interview, travel/appointments, English study, market sales, technical service
 - TXT export and print-to-PDF
@@ -48,3 +49,4 @@ POST /api/transcribe
 POST /api/translate (streamed response)
 POST /api/phrase
 POST /api/summary
+POST /api/reply (opt-in live response suggestions)
