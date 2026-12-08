@@ -49,7 +49,7 @@ AUDIO / PRIVACY
 - Low-latency Whisper uses six-second chunks; normal mode uses twelve seconds. Short chunks can increase API requests.
 - Noise warning is a local signal heuristic, not a calibrated dB SPL measurement.
 - Call history is saved only on user action in browser localStorage; it is not uploaded or encrypted by this app.
-- Audio recording is optional and off by default. In Whisper mode it reuses the existing microphone stream; in browser SpeechRecognition mode it opens a local MediaRecorder stream only when enabled. Audio remains in page memory until exported, cleared, or the page is refreshed; it is not sent to Groq or stored on the TalkBridge server.
+- Audio recording is optional and off by default. In Whisper mode it reuses the existing microphone stream; in browser SpeechRecognition mode it opens a local MediaRecorder stream only when enabled. Audio remains in page memory until downloaded or the page is refreshed; a before-unload warning helps prevent accidental loss. It is not sent to Groq or stored on the TalkBridge server.
 - Obtain participant consent where required before recording. The audio remains local until exported; the app does not upload it. No server-side full transcript/audio database.
 - Reports are documentation aids, not professional medical/legal/financial/engineering advice. Verify numbers, dates, equipment specifications and safety procedures.
 
