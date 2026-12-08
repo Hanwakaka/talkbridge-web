@@ -6,7 +6,7 @@ FEATURES
 - Context-aware translation using up to eight recent bilingual segments
 - Accent selector: US, UK, Australian and Indian English (browser locale; Whisper prompt hint)
 - Local microphone test, input meter and heuristic background-noise alert
-- Optional local call recording with WebM/MP4 export; off by default, never uploaded by TalkBridge
+- Optional local call recording with WebM/MP4 export; its checkbox is shown beside the main start/stop controls. Off by default; never uploaded by TalkBridge
 - Translation latency display, automatic browser recognition reconnect and low-latency mode
 - Chinese-to-English phrase assistant with General American IPA
 - End-of-call summary plus sales follow-up report or automatically selected technical service report/checklist
@@ -49,7 +49,7 @@ AUDIO / PRIVACY
 - Low-latency Whisper uses six-second chunks; normal mode uses twelve seconds. Short chunks can increase API requests.
 - Noise warning is a local signal heuristic, not a calibrated dB SPL measurement.
 - Call history is saved only on user action in browser localStorage; it is not uploaded or encrypted by this app.
-- Audio recording is optional and off by default. In Whisper mode it reuses the existing microphone stream; in browser SpeechRecognition mode it opens a local MediaRecorder stream only when enabled. Audio remains in page memory until downloaded or the page is refreshed; a before-unload warning helps prevent accidental loss. It is not sent to Groq or stored on the TalkBridge server.
+- Audio recording is optional and off by default. In Whisper mode it reuses the existing microphone stream; in browser SpeechRecognition mode it requests a separate local microphone stream for MediaRecorder only when enabled. If recording is enabled but microphone or MediaRecorder fails, call startup is stopped and the error is shown instead of silently proceeding without a recording. Audio remains in page memory until downloaded or the page is refreshed; a before-unload warning helps prevent accidental loss. It is not sent to Groq or stored on the TalkBridge server.
 - Obtain participant consent where required before recording. The audio remains local until exported; the app does not upload it. No server-side full transcript/audio database.
 - Reports are documentation aids, not professional medical/legal/financial/engineering advice. Verify numbers, dates, equipment specifications and safety procedures.
 
